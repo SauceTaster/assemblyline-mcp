@@ -11,20 +11,30 @@ from fastmcp import FastMCP
 from assemblyline_mcp import __version__
 from assemblyline_mcp.client import AsyncALClient
 from assemblyline_mcp.config import Settings
+from assemblyline_mcp.prompts import register_prompts
 from assemblyline_mcp.tools import register_all
 
 INSTRUCTIONS = """\
 Tools for AssemblyLine 4 — a file-triage and malware-analysis platform.
 
-Use these tools to submit files/hashes/URLs for analysis (al_submit, al_ingest),
-inspect submissions and their results (al_submission*, al_file_*), search across
-AssemblyLine indices with Lucene (al_search*), and triage alerts (al_alert*).
+Start here for triage: **al_analyze** submits a file/hash/URL, waits for analysis,
+and returns a concise verdict digest (verdict, flagged services, heuristics, AV
+hits, network IOCs, children). For an existing submission use al_submission_digest;
+extract indicators with al_submission_iocs; pivot on a hash/domain/IP/URL with
+al_find_related. The guided prompts (triage_file, investigate_hash, review_alert)
+encode these workflows and AssemblyLine's scoring semantics.
 
-Safety notes:
-- Tools annotated read-only never modify AssemblyLine state.
+Lower-level tools remain for full control: al_submit/al_ingest, the raw
+al_submission*/al_file_* views, Lucene search (al_search*), and alert triage
+(al_alert*).
+
+Scoring: verdicts come from max_score vs the deployment's thresholds (see the
+digest's verdict field); negative scores are safelisted. Don't hard-code score bands.
+
+Safety:
+- Read-only tools never modify AssemblyLine state.
 - al_file_download returns base64 bytes only; it never executes a sample.
-- Destructive/admin tools are available only when the server is started with
-  AL_ALLOW_ADMIN=true.
+- Destructive/admin tools exist only when started with AL_ALLOW_ADMIN=true.
 """
 
 
@@ -59,6 +69,7 @@ def create_server(settings: Settings | None = None, *, enforce_admin_scope: bool
         middleware=middleware,
     )
     register_all(server, settings)
+    register_prompts(server)
     return server
 
 

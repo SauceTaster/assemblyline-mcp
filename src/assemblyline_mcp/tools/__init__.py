@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from assemblyline_mcp.tools.alerts import register_alerts
+from assemblyline_mcp.tools.analysis import register_analysis
 from assemblyline_mcp.tools.files import register_files
 from assemblyline_mcp.tools.search import register_search
 from assemblyline_mcp.tools.submission import register_submission
@@ -30,6 +31,7 @@ def register_all(mcp: FastMCP, settings: Settings) -> None:
     register_files(mcp)
     register_alerts(mcp)
     register_system(mcp)
+    register_analysis(mcp)
     if settings.allow_admin:
         from assemblyline_mcp.tools.admin import register_admin
 

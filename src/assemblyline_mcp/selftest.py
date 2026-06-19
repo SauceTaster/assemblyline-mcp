@@ -57,10 +57,14 @@ READ_ARGS: dict[str, dict[str, object]] = {
     "al_help_constants": {},
     "al_help_classification": {},
     "al_heuristics": {"heuristic_id": "AV.HEUR.1"},
+    "al_submission_digest": {"sid": "sub-test"},
+    "al_submission_iocs": {"sid": "sub-test"},
+    "al_find_related": {"indicator": "evil.example.com"},
 }
 
 WRITE_ARGS: dict[str, dict[str, object]] = {
     "al_submit": {"sha256": SAFE_SHA},
+    "al_analyze": {"sha256": SAFE_SHA, "wait_seconds": 5},
     "al_ingest": {"sha256": SAFE_SHA, "nq": "selftest"},
     "al_submission_set_verdict": {"sid": "sub-test", "verdict": "non_malicious"},
     "al_alert_label": {"alert_id": "alert-test", "labels": ["SELFTEST"]},

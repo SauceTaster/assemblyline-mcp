@@ -6,6 +6,17 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Agentic analysis layer**: `al_analyze` (submit + bounded wait + verdict digest),
+  `al_submission_digest`, `al_submission_iocs`, and `al_find_related` (indicator
+  pivot) — turning raw AssemblyLine output into a verdict, flagged services,
+  heuristics, AV hits, network IOCs, and children.
+- **Guided MCP prompts** shipped in the server (`triage_file`, `investigate_hash`,
+  `review_alert`) that encode the triage workflow and scoring semantics — no skill
+  install required.
+- Optional companion **Agent Skill** under `skills/assemblyline-triage/`.
+
 ## [0.1.0] - 2026-06-18
 
 ### Added

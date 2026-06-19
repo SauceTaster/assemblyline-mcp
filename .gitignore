@@ -40,3 +40,6 @@ htmlcov/
 
 # Build artifacts
 *.log
+
+# Local real-AssemblyLine validation harness (provisions paid DO infra; never committed)
+/realtest/

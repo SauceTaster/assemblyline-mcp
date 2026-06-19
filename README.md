@@ -23,6 +23,12 @@ results, search across AssemblyLine indices, and triage alerts.
 
 ## Features
 
+- **Built for agents, not just API parity** — `al_analyze` submits and waits, then
+  returns a concise **verdict digest** (verdict, flagged services, heuristics, AV
+  hits, network IOCs, children) instead of a raw blob; `al_submission_iocs` and
+  `al_find_related` cover IOC extraction and pivoting. Guided **MCP prompts**
+  (`triage_file`, `investigate_hash`, `review_alert`) ship the AssemblyLine triage
+  workflow and scoring semantics **inside the server — no skill install required**.
 - **Full AssemblyLine 4 coverage** — submit/ingest, inspect submissions and
   per-file results, Lucene search across every index, alert triage, and system
   metadata, built on the official [`assemblyline-client`](https://github.com/CybercentreCanada/assemblyline_client).
@@ -45,12 +51,27 @@ change state but are non-destructive; **admin** tools require `AL_ALLOW_ADMIN=tr
 
 | Group | Tools |
 |-------|-------|
+| **Analysis (agentic)** | `al_analyze` (submit + wait + verdict digest), `al_submission_digest`, `al_submission_iocs`, `al_find_related` |
 | **Submission** | `al_submit`, `al_ingest`, `al_ingest_get_messages`, `al_submission`, `al_submission_full`, `al_submission_summary`, `al_submission_tree`, `al_submission_report`, `al_submission_file`, `al_submission_is_completed`, `al_submission_list`, `al_submission_set_verdict` |
 | **Search** | `al_search`, `al_search_facet`, `al_search_stats`, `al_search_histogram`, `al_search_grouped`, `al_search_fields` |
 | **Files / results** | `al_file_info`, `al_file_result`, `al_file_score`, `al_file_children`, `al_file_strings`, `al_file_hex`, `al_file_ascii`, `al_file_ai_summary`, `al_file_download`, `al_result`, `al_error`, `al_hash_search` |
 | **Alerts** | `al_alert`, `al_alert_list`, `al_alert_grouped`, `al_alert_statistics`, `al_alert_label`, `al_alert_set_priority`, `al_alert_set_status`, `al_alert_set_verdict`, `al_alert_take_ownership` |
 | **System** | `al_whoami`, `al_user_quotas`, `al_help_configuration`, `al_help_constants`, `al_help_classification`, `al_heuristics` |
 | **Admin** *(gated)* | `al_submission_delete`, `al_file_delete_from_filestore`, `al_alert_remove_label`, `al_workflow_run`, `al_workflow_delete`, `al_signature_change_status`, `al_signature_delete`, `al_badlist_delete`, `al_safelist_delete`, `al_service_delete`, `al_system_set_message`, `al_system_clear_message` |
+
+### Guided workflows (MCP prompts — no skill required)
+
+The server registers MCP **prompts** that encode the AssemblyLine triage workflow
+and scoring semantics, so the agent interprets results correctly out of the box.
+These surface natively in any MCP client (Claude Desktop/Code, Cursor, …):
+
+- **`triage_file`** — triage a file/hash and report a verdict.
+- **`investigate_hash`** — known results, IOCs, and related activity for a hash.
+- **`review_alert`** — assess an alert as true/false positive.
+
+A richer, Claude-specific **Agent Skill** is also available under
+[`skills/assemblyline-triage/`](skills/assemblyline-triage/) — but it's optional;
+the server is fully usable without installing anything.
 
 ## Installation
 

@@ -175,17 +175,48 @@ async def submission_full(request: Request) -> JSONResponse:
             "file_tree": {"a" * 64: {"name": ["sample.bin"], "score": 0, "children": {}}},
             "missing_error_keys": [],
             "missing_result_keys": [],
-            "results": {},
+            "results": {
+                "a" * 64 + ".YARA.v4_0.aaa": {
+                    "result": {"score": 100, "sections": []},
+                    "response": {"service_name": "YARA"},
+                },
+                "a" * 64 + ".AntiVirus.v4_0.bbb": {
+                    "result": {"score": 1000, "sections": []},
+                    "response": {"service_name": "AntiVirus"},
+                },
+            },
             "services": {"selected": ["Extract", "AntiVirus"]},
             "state": "completed",
-            "submission": _submission_record(sid),
+            "submission": {**_submission_record(sid), "max_score": 1000},
             "times": {"submitted": "2026-06-18T12:00:00.000000Z", "completed": "2026-06-18T12:00:30.000000Z"},
         }
     )
 
 
 async def submission_summary(request: Request) -> JSONResponse:
-    return envelope({"map": {}, "tags": {}, "attack_matrix": {}, "heuristics": {}})
+    return envelope(
+        {
+            "map": {},
+            # Real AssemblyLine get_summary nests tags under summary-type buckets,
+            # each leaf a list of (value, h_type, safelisted, classification) tuples.
+            "tags": {
+                "behavior": {},
+                "attribution": {
+                    "av.virus_name": [["ClamAV.Eicar-Test-Signature", "malicious", False, "TLP:C"]],
+                },
+                "ioc": {
+                    "network.dynamic.domain": [["evil.example.com", "malicious", False, "TLP:C"]],
+                    "network.static.ip": [["203.0.113.10", "suspicious", False, "TLP:C"]],
+                    "network.dynamic.uri": [["http://evil.example.com/payload", "malicious", False, "TLP:C"]],
+                },
+            },
+            "attack_matrix": {},
+            "heuristics": {
+                "malicious": [["AV.Detection", "AV.1", "TLP:C"]],
+                "suspicious": [["Network.Comms", "NET.2", "TLP:C"]],
+            },
+        }
+    )
 
 
 async def submission_tree(request: Request) -> JSONResponse:
@@ -198,7 +229,8 @@ async def submission_report(request: Request) -> JSONResponse:
 
 
 async def submission_is_completed(request: Request) -> JSONResponse:
-    return envelope(True)
+    # "PENDING" in the sid simulates a still-processing submission (for al_analyze's poll path).
+    return envelope("PENDING" not in request.path_params["sid"])
 
 
 async def submission_list(request: Request) -> JSONResponse:
@@ -402,11 +434,18 @@ async def alert_get(request: Request) -> JSONResponse:
 # Help / user
 # --------------------------------------------------------------------------- #
 async def help_configuration(request: Request) -> JSONResponse:
+    # Real AssemblyLine help/configuration is a FLAT dotted-key map.
     return envelope(
         {
-            "submission": {"max_file_size": 104857600, "max_extraction_depth": 6},
-            "services": {"categories": ["Antivirus", "Static Analysis"], "stages": ["FILTER", "CORE"]},
-            "ui": {"allow_raw_downloads": True},
+            "submission.max_file_size": 104857600,
+            "submission.max_extraction_depth": 6,
+            "submission.verdicts.info": 0,
+            "submission.verdicts.suspicious": 200,
+            "submission.verdicts.highly_suspicious": 600,
+            "submission.verdicts.malicious": 800,
+            "services.categories": ["Antivirus", "Static Analysis"],
+            "services.stages": ["FILTER", "CORE"],
+            "ui.allow_raw_downloads": True,
         }
     )
 

@@ -31,6 +31,7 @@ class AsyncALClient:
         self._raw = raw
         self._settings = settings
         self._lock = asyncio.Lock()
+        self._thresholds: dict[str, int] | None = None
 
     # -- construction ------------------------------------------------------- #
     @classmethod
@@ -77,6 +78,26 @@ class AsyncALClient:
                 return await asyncio.to_thread(func, self._raw)
             except ClientError as exc:
                 raise to_tool_error(exc) from exc
+
+    async def verdict_thresholds(self) -> dict[str, int]:
+        """Verdict score thresholds for this deployment (cached; AL defaults on failure)."""
+        if self._thresholds is None:
+            from assemblyline_mcp.digest import DEFAULT_THRESHOLDS
+
+            thresholds = dict(DEFAULT_THRESHOLDS)
+            try:
+                # AssemblyLine's help/configuration is a FLAT dotted-key map.
+                config = await self.run(lambda c: c.help.configuration()) or {}
+                for key in thresholds:
+                    val = config.get(f"submission.verdicts.{key}")
+                    if isinstance(val, bool):
+                        continue
+                    if isinstance(val, int):
+                        thresholds[key] = val
+            except Exception:  # thresholds are best-effort; AL defaults are fine
+                pass
+            self._thresholds = thresholds
+        return self._thresholds
 
     async def aclose(self) -> None:
         """Close the underlying HTTP session (best effort)."""
