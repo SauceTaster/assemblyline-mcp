@@ -1,0 +1,50 @@
+name: Bug report
+description: Report a problem with assemblyline-mcp
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for filing a bug! Please do **not** include AssemblyLine API keys,
+        URLs of private instances, or sample malware in this report.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Include the tool name and (sanitized) arguments where relevant.
+      placeholder: |
+        1. Configure with AL_URL=...
+        2. Call tool al_... with {...}
+        3. See error
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: assemblyline-mcp version
+      placeholder: "0.1.0 (output of `assemblyline-mcp version`)"
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: MCP client
+      placeholder: "Claude Desktop / Claude Code / Cursor / VS Code / other"
+  - type: input
+    id: python
+    attributes:
+      label: Python / OS
+      placeholder: "3.12 on macOS 15 (arm64)"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant logs or `assemblyline-mcp doctor` output (redact secrets).
+      render: shell

@@ -1,0 +1,37 @@
+# End-to-end stack: the MCP server (http transport) backed by the in-package mock
+# AssemblyLine. Pure-Python, so both services build natively on Apple Silicon.
+#
+#   docker compose -f docker-compose.e2e.yml up --build
+#   # MCP server reachable at http://localhost:8000/mcp/
+#
+services:
+  mock-al:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    entrypoint: ["python"]
+    command: ["-m", "uvicorn", "assemblyline_mcp.mock_al.app:app", "--host", "0.0.0.0", "--port", "8443"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8443/api/')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["serve", "--transport", "http", "--host", "0.0.0.0", "--port", "8000"]
+    # NOTE: the http transport has NO built-in auth for read/write tools. This compose
+    # file is for local e2e only. For a real networked deployment, put an auth-enforcing
+    # reverse proxy in front and do NOT expose this port directly.
+    environment:
+      AL_URL: "http://mock-al:8443"
+      AL_APIKEY_USER: "admin"
+      AL_APIKEY: "compose:fake-key"
+      AL_ALLOW_INSECURE_BIND: "true" # required to bind 0.0.0.0; safe here (local only)
+    ports:
+      - "8000:8000"
+    depends_on:
+      mock-al:
+        condition: service_healthy

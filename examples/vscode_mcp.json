@@ -1,0 +1,22 @@
+{
+  "// note": "Place in .vscode/mcp.json (workspace) or use the 'MCP: Add Server' command. Inputs prompt for secrets so they are not stored in plaintext.",
+  "inputs": [
+    {
+      "id": "al_apikey",
+      "type": "promptString",
+      "description": "AssemblyLine API key (keyname:secret)",
+      "password": true
+    }
+  ],
+  "servers": {
+    "assemblyline": {
+      "command": "uvx",
+      "args": ["assemblyline-mcp"],
+      "env": {
+        "AL_URL": "https://al.example.org",
+        "AL_APIKEY_USER": "analyst",
+        "AL_APIKEY": "${input:al_apikey}"
+      }
+    }
+  }
+}

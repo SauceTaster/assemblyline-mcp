@@ -1,0 +1,48 @@
+name: E2E
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_real_al:
+        description: "Also run the real-AssemblyLine suite"
+        type: boolean
+        default: false
+
+jobs:
+  e2e-mock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - run: uv sync --locked
+      - name: End-to-end tests (stdio + streamable-http, mock-backed)
+        run: uv run pytest tests/e2e -v
+      - name: Built-in self-test
+        run: uv run assemblyline-mcp selftest
+
+  real-al:
+    # Manual only, and only when the checkbox is ticked.
+    if: github.event_name == 'workflow_dispatch' && inputs.run_real_al
+    runs-on: ubuntu-latest
+    environment: assemblyline # gate secrets behind a protected environment
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - run: uv sync --locked
+      - name: Real AssemblyLine smoke tests
+        env:
+          AL_URL_REAL: ${{ secrets.AL_URL }}
+          AL_APIKEY_USER: ${{ secrets.AL_APIKEY_USER }}
+          AL_APIKEY: ${{ secrets.AL_APIKEY }}
+        run: uv run pytest tests/real_al -v -m real_al

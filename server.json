@@ -1,0 +1,49 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.SauceTaster/assemblyline-mcp",
+  "title": "AssemblyLine",
+  "description": "A Model Context Protocol server for AssemblyLine 4 — file triage and malware analysis.",
+  "repository": {
+    "url": "https://github.com/SauceTaster/assemblyline-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "assemblyline-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "AL_URL",
+          "description": "Base URL of the AssemblyLine instance (e.g. https://al.example.org).",
+          "isRequired": true,
+          "format": "string"
+        },
+        {
+          "name": "AL_APIKEY_USER",
+          "description": "Username paired with AL_APIKEY.",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "AL_APIKEY",
+          "description": "AssemblyLine API key secret (keyname:secret).",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "AL_ALLOW_ADMIN",
+          "description": "Set to 'true' to register admin/destructive tools.",
+          "isRequired": false,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}

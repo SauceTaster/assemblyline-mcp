@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "assemblyline": {
+      "command": "uvx",
+      "args": ["assemblyline-mcp"],
+      "env": {
+        "AL_URL": "https://al.example.org",
+        "AL_APIKEY_USER": "analyst",
+        "AL_APIKEY": "your-keyname:secret"
+      }
+    }
+  }
+}
