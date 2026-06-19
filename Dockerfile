@@ -2,7 +2,7 @@
 # Pure-Python image — builds natively for linux/amd64 and linux/arm64 (Apple Silicon).
 
 ############################## builder ##############################
-FROM python:3.12-slim AS builder
+FROM python:3.14-slim AS builder
 
 # Pin the uv binary from Astral's published image.
 COPY --from=ghcr.io/astral-sh/uv:0.11.12 /uv /uvx /usr/local/bin/
@@ -24,7 +24,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
 
 ############################## runtime ##############################
-FROM python:3.12-slim AS runtime
+FROM python:3.14-slim AS runtime
 
 LABEL org.opencontainers.image.source="https://github.com/SauceTaster/assemblyline-mcp" \
       org.opencontainers.image.description="MCP server for AssemblyLine 4" \
